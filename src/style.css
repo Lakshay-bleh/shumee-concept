@@ -1,0 +1,92 @@
+@font-face{font-family:Bagel;src:url(./fonts/bagel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Baloo;src:url(./fonts/baloo.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--ink:#22336b;--milk:#fcf1dc;--red:#d93a20;--sun:#f7ab00;--wood:#d9a267}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:600 18px/1.4 Baloo,sans-serif;color:var(--ink);background:var(--wood)}
+a{color:inherit;text-underline-offset:.16em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,.ages a,.ages p{text-wrap:balance;font-family:Bagel,sans-serif;font-weight:400;line-height:1}
+.banner{position:sticky;top:0;z-index:9;background:var(--ink);color:var(--milk);text-align:center;font-size:13px;line-height:1.25;padding:6px 12px 5px;font-weight:600}
+.stage{position:relative;padding:0 0 40px}
+#gl{display:none}
+.top{padding:14px 24px;display:flex;justify-content:space-between}
+.top b{font-weight:700;font-size:20px}
+.card[hidden],html:not(.live) .card,html:not(.live) .snd{display:none}
+
+/* ---- plain version: no WebGL, or the visitor asked for less motion ---- */
+html:not(.live) h1{font-size:clamp(58px,13vw,168px);padding:26px 24px 0;color:var(--red);letter-spacing:-.01em}
+html:not(.live) .sub{font-size:22px;padding:14px 24px 30px;max-width:30em}
+html:not(.live) .ages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:0 24px}
+html:not(.live) .ages p{grid-column:1/-1;font-size:34px}
+html:not(.live) .ages a{background:var(--c) var(--art,none) 50% 34%/82% auto no-repeat;color:var(--milk);font-size:44px;text-decoration:none;height:230px;border-radius:26px;display:grid;place-items:end center;padding:0 0 16px;box-shadow:inset 0 -7px 0 #0003,0 9px 14px #5a2c0a55}
+html:not(.live) .ages a:nth-of-type(1){--art:url(./toys/0.webp)}
+html:not(.live) .ages a:nth-of-type(2){--art:url(./toys/1.webp)}
+html:not(.live) .ages a:nth-of-type(3){--art:url(./toys/2.webp)}
+html:not(.live) .ages a:nth-of-type(4){--art:url(./toys/3.webp)}
+html:not(.live) .ages a:nth-of-type(5){--art:url(./toys/4.webp)}
+html:not(.live) .ages a:nth-of-type(6){--art:url(./toys/5.webp)}
+html:not(.live) .ages a:nth-of-type(7){--art:url(./toys/6.webp)}
+html:not(.live) .ages a:nth-of-type(3){color:var(--ink)}html:not(.live) .ages a:nth-of-type(4){color:var(--ink)}
+
+/* ---- the board ---- */
+.live .stage{height:calc(100vh - 28px);height:calc(100svh - 28px);min-height:300px;padding:0;overflow:hidden;background:#c38d57}
+.live #gl{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .35s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.live.go #gl{opacity:1}#gl.grab{cursor:grabbing!important}
+.live .top{position:absolute;inset:0 0 auto;padding:9px 20px 5px;align-items:center;pointer-events:none;line-height:1.2}
+.live .snd{pointer-events:auto;font-size:16px;padding:6px 0;text-decoration:underline;text-underline-offset:.2em}
+.live.near .top b{visibility:hidden}.live.near .snd{background:var(--milk);padding:6px 14px 5px;border-radius:11px}
+.live:not(.go) h1{position:absolute;left:24px;top:25%;font-size:clamp(56px,11vw,150px);color:var(--red)}
+.live.go h1,.live .sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.live .ages{position:absolute;inset:auto 0 0;display:flex;height:66px;background:var(--sun);padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));box-shadow:0 -1px 0 #ffd677,0 -7px 12px #5a2c0a38;}
+.live .ages p{align-self:center;font-size:27px;padding:6px 24px 0 14px;white-space:nowrap}
+.live .ages a{flex:1;display:grid;place-items:center;text-decoration:none;font-size:27px;padding-top:9px;position:relative;border-left:3px solid var(--ink)}
+.live .ages a::before{content:"";position:absolute;inset:0 0 auto -3px;height:9px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 10%)}
+.live .ages a::after{content:"";position:absolute;inset:14px 5px 6px;border-radius:12px;background:var(--c);z-index:-1;transform:scale(.6);opacity:0;transition:transform .3s cubic-bezier(.3,1.7,.5,1),opacity .15s}
+.live .ages{z-index:2;isolation:isolate}
+.live .ages a[data-found]{color:var(--milk)}.live .ages a[data-found]::after{opacity:1;transform:none}
+.live .ages a:nth-of-type(3)[data-found],.live .ages a:nth-of-type(4)[data-found]{color:var(--ink)}
+.live .ages a:nth-of-type(3)[data-found]::after{background:var(--milk)}
+.live .ages a[data-on]{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}
+.live .ages a:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}
+.live .card{position:absolute;z-index:1;right:4vw;top:50%;transform:translateY(-50%);width:min(35vw,440px);display:grid;justify-items:start;gap:12px;background:var(--milk);padding:30px 32px 24px;border-radius:26px;box-shadow:inset 0 -8px 0 #e6cfa6,0 16px 30px #4b1f0670}
+.live .card[hidden]{display:none}
+.card h2{font-size:clamp(40px,4.6vw,68px);color:var(--ink)}
+.card .how{font-size:22px;line-height:1.2}
+.card .see{background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:21px;line-height:1.15;padding:15px 24px 13px;border-radius:16px;box-shadow:0 5px 0 #98230f}
+.card .see:active{transform:translateY(4px);box-shadow:0 1px 0 #98230f}
+.card button{font-size:17px;padding:5px 0;text-decoration:underline;text-underline-offset:.2em}
+.card.open .how,.card.open .doit,.card:not(.open) .shut,.card:not(.open) .see{display:none}
+
+.kinds{background:var(--milk);padding:64px 24px 70px}
+.kinds h2{font-size:clamp(34px,4.4vw,60px);margin-bottom:26px}
+.kinds ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 34px}
+.kinds a{display:block;font-size:24px;font-weight:700;padding:13px 0 11px;text-decoration:none;border-bottom:3px solid var(--ink)}
+.kinds a:hover{color:var(--red);border-color:var(--red)}
+footer{background:var(--ink);color:var(--milk);padding:34px 24px 44px;font-size:16px;font-weight:500;display:flex;gap:20px 50px;justify-content:space-between;flex-wrap:wrap}
+footer p:first-child{max-width:46em}
+
+@media(max-width:700px){
+ .live .stage{height:calc(100vh - 43px);height:calc(100svh - 43px)}
+ .live .top{padding:4px 16px 0}.top b{font-size:18px}
+ .live .ages{height:86px;flex-wrap:wrap;padding:0 6px}
+ .live .ages p{flex:0 0 100%;font-size:19px;padding:7px 8px 0;height:28px}
+ .live .ages a{height:58px;font-size:20px;border-left-width:2px}
+ .live .card{right:10px;left:10px;top:auto;bottom:96px;transform:none;width:auto;padding:18px 20px 20px;gap:8px 20px;grid-template-columns:1fr auto;align-items:center;border-radius:22px}
+ .card h2{font-size:33px;white-space:nowrap}.card .how{grid-column:1/-1;font-size:20px}.card .see{grid-column:1/-1;justify-self:stretch;text-align:center;order:2}
+ .card .back{order:0}.card .shut{order:3}.card.open h2{order:-1}
+ .kinds{padding:46px 20px 54px}.kinds a{font-size:22px}
+}
+@media(max-height:480px) and (min-width:560px){
+ .live .stage{height:calc(100vh - 26px);height:calc(100svh - 26px);min-height:260px}.banner{font-size:12px;padding:5px 8px}
+ .live .top{padding:2px 14px 0}.top b{font-size:16px}.live .snd{font-size:14px;padding:3px 0}
+ .live .ages{height:44px}.live .ages a,.live .ages p{font-size:20px}.live .ages a::after{inset:11px 4px 4px;border-radius:9px}
+ .live .card{padding:16px 20px 16px;gap:7px;border-radius:20px;width:min(38vw,330px);right:16px;top:calc(50% - 14px)}.card h2{font-size:34px}.card .how{font-size:18px}.card .see{font-size:18px;padding:11px 18px 9px}
+}
+@media(min-width:1600px) and (min-height:850px){
+ .live .ages{height:92px}.live .ages a,.live .ages p{font-size:38px}.live .ages p{padding:6px 34px 0 22px}.live .ages a::after{inset:17px 8px 8px;border-radius:16px}
+ .live .top{padding:14px 28px}.top b{font-size:26px}.live .snd{font-size:20px}.banner{font-size:15px}
+ .live .card{width:min(32vw,580px);padding:44px 46px 34px;gap:18px;border-radius:34px}.card h2{font-size:88px}.card .how{font-size:30px}.card .see{font-size:28px;padding:20px 32px 17px;border-radius:20px}.card button{font-size:22px}
+}
+html:not(.live) .ages a:nth-of-type(7){grid-column-end:-1}@media(max-width:560px){html:not(.live) .ages a:nth-of-type(7){grid-column:1/-1;background-size:auto 82%}}
