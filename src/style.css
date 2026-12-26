@@ -89,4 +89,4 @@ footer p:first-child{max-width:46em}
  .live .top{padding:14px 28px}.top b{font-size:26px}.live .snd{font-size:20px}.banner{font-size:15px}
  .live .card{width:min(32vw,580px);padding:44px 46px 34px;gap:18px;border-radius:34px}.card h2{font-size:88px}.card .how{font-size:30px}.card .see{font-size:28px;padding:20px 32px 17px;border-radius:20px}.card button{font-size:22px}
 }
-html:not(.live) .ages a:nth-of-type(7){grid-column-end:-1}@media(max-width:560px){html:not(.live) .ages a:nth-of-type(7){grid-column:1/-1;background-size:auto 82%}}
+@media(max-width:560px){html:not(.live) .ages a:nth-of-type(7){grid-column:1/-1;background-size:auto 66%;background-position:50% 24%}}
