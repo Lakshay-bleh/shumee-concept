@@ -107,16 +107,18 @@ function shut(i){if(!ST[i].opened)return;ST[i].shut();ui.found(i,false);sa.t=Mat
 function tidy(){focus(null);ST.forEach((s,i)=>later(.12+i*.16,()=>{s.opened&&(s.shut(),ui.found(i,false))}));sa.t=Math.round((sa.t+PI)/TAU)*TAU;S.clack(.6,420)}
 const Q=[];const later=(t,fn)=>Q.push([t,fn])
 
-let now=0,last=0,acc=0,ready=false,seen=true,slow=0,cnt=0,idle=0
+let praw=0,now=0,last=0,acc=0,ready=false,seen=true,slow=0,cnt=0,idle=0
 function step(d){let m=play(d)+sa.step(d);spin.rotation.x=sa.x;for(const s of ST)m+=s.step(d);return m}
-function tick(d){now+=d;for(let i=Q.length;i--;)if((Q[i][0]-=d)<=0)Q.splice(i,1)[0][1]();if(Q.length)awake=1
+function tick(d,cd=d){now+=d;for(let i=Q.length;i--;)if((Q[i][0]-=d)<=0)Q.splice(i,1)[0][1]();if(Q.length)awake=1
   acc=Math.min(acc+d,.1);let m=0;while(acc>=1/120){m=step(1/120);acc-=1/120}
-  if(intro<1){intro=Math.min(1,intro+d/1.7);awake=1}
-  m+=camera(d);if(m>.012||act)awake=.35;else awake-=d
+  if(intro<1){intro=Math.min(1,intro+cd/1.7);awake=1}
+  m+=camera(cd);if(m>.012||act)awake=.35;else awake-=d
   if(f==null&&!act&&!script&&intro>=1&&now-lastTouch>3.2&&nudges<7&&!done()){lastTouch=now-.4;nudges++;const c=ST.filter(s=>!s.opened);c[(nudges*3)%c.length].nudge()}
   return awake>0}
 function frame(t){requestAnimationFrame(frame);if(!ready||!seen||document.hidden){last=t;return}const raw=t-last;last=t;const d=Math.min(.05,raw/1000);if(dev&&window.__hold)return
-  if(tick(d)){gl.shadowMap.needsUpdate=true;draw();if(raw<200){slow+=raw;if(++cnt==50){const a=slow/50;if(a>22&&dpr>1){dpr=Math.max(1,dpr*.82);layout()}slow=cnt=0}}}}
+  // slow machines: two long frames in a row, so move the camera by real time
+  const cd=praw>90&&raw>90?Math.min(1,raw/1000):d;praw=raw
+  if(tick(d,cd)){gl.shadowMap.needsUpdate=true;draw();if(raw<200){slow+=raw;if(++cnt==50){const a=slow/50;if(a>22&&dpr>1){dpr=Math.max(1,dpr*.82);layout()}slow=cnt=0}}}}
 new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;wakeUp()}).observe(cv)
 new ResizeObserver(()=>{layout();if(ready&&f==null)snap=true}).observe(cv);document.addEventListener('visibilitychange',wakeUp)
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;ui.dead()})
