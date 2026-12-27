@@ -3,7 +3,7 @@ import sys,io,os
 sys.path.append("/usr/lib/python3/dist-packages")
 from PIL import Image
 from playwright.sync_api import sync_playwright
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src-v2')
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src')
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome',headless=True,args=['--use-angle=vulkan','--enable-gpu','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':1366,'height':768});pg.goto(sys.argv[1]);pg.wait_for_function('window.__ready')
     S={};pg.add_style_tag(content='.top,.banner,.cap,.play,.ages{display:none!important}')

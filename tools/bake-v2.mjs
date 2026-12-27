@@ -2,7 +2,7 @@
    each file: deflated int16, change from the frame before: x y z (1/800 unit), qx qy qz (1/32000, w kept positive) */
 import {deflateRawSync} from 'node:zlib'
 import {writeFileSync} from 'node:fs'
-import {ROW,DEPTH,BALL,HEAP,LOAD,BOX,FPS} from '../src-v2/layout.js'
+import {ROW,DEPTH,BALL,HEAP,LOAD,BOX,FPS} from '../src/layout.js'
 const R=(await import(process.argv[2]||'../.tmp/rap/node_modules/@dimforge/rapier3d-compat/dist/rapier.mjs')).default;await R.init()
 const hs=i=>{const v=Math.sin(i*91.7+4.1)*43758.5453;return v-Math.floor(v)},C=R.ColliderDesc
 const shape=(k,s)=>{const c=(...a)=>C.roundCuboid(...a.map(v=>v*s-.02),.02);if(k[0]=='L')return[c(.5,.5,DEPTH/2+.03)];switch(k){case'cube':return[c(.5,.5,.5)];case'half':return[c(.5,.25,.5)];case'plank':return[c(1.5,.25,.5)];case'pil':return[C.cylinder(s,.5*s)];case'drum':return[C.cylinder(.5*s,.5*s)];case'ball':return[C.ball(.62*s)];case'ring':return[C.cylinder(.19*s,s)]
@@ -13,7 +13,7 @@ const quat=(a,b,c)=>{const[x,y,z]=[a,b,c].map(v=>v/2),q=[Math.sin(x)*Math.cos(y)
 function world(){const w=new R.World({x:0,y:-26,z:0});w.timestep=1/240;w.integrationParameters.numSolverIterations=8;const fix=(hx,hy,hz,x,y,z)=>w.createCollider(C.cuboid(hx,hy,hz).setTranslation(x,y,z).setFriction(.7));return{w,fix,add(k,s,p,q,fr=.55){const b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...p).setRotation(q).setCcdEnabled(true));shape(k,s).forEach(c=>w.createCollider(c.setFriction(fr).setRestitution(.22),b));return b}}}
 function save(name,F,n){const a=new Int16Array(F.length*n*6),prev=new Int32Array(n*6);let o=0;for(const f of F)for(let i=0;i<n;i++){const[p,q]=f[i],s=q.w<0?-1:1,v=[p.x*800,p.y*800,p.z*800,q.x*s*32000,q.y*s*32000,q.z*s*32000].map(x=>Math.max(-32700,Math.min(32700,Math.round(x))));for(let c=0;c<6;c++){const k=v[c]-prev[i*6+c];a[o+c]=k;prev[i*6+c]=v[c]}o+=6}
   /* planes compress better than rows */
-  const b=new Int16Array(a.length),N=a.length/6;for(let i=0;i<N;i++)for(let c=0;c<6;c++)b[c*N+i]=a[i*6+c];const z=deflateRawSync(Buffer.from(b.buffer),{level:9});writeFileSync(new URL('../src-v2/data/'+name+'.bin',import.meta.url),z);console.log(name,F.length,'frames',n,'bodies',(z.length/1024).toFixed(1)+'KB')}
+  const b=new Int16Array(a.length),N=a.length/6;for(let i=0;i<N;i++)for(let c=0;c<6;c++)b[c*N+i]=a[i*6+c];const z=deflateRawSync(Buffer.from(b.buffer),{level:9});writeFileSync(new URL('../src/data/'+name+'.bin',import.meta.url),z);console.log(name,F.length,'frames',n,'bodies',(z.length/1024).toFixed(1)+'KB')}
 const snap=B=>B.map(b=>[b.translation(),b.rotation()]).map(([p,q])=>[{x:p.x,y:p.y,z:p.z},{...q}])
 /* 1: the ball comes in, the row goes, the crate is tipped out */
 function tip(t,sd){const W=t?4.62:17.8,{w,fix,add}=world(),B=[],r=BALL(t);fix(60,1,60,0,-1,0)

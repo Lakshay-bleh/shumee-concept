@@ -4,7 +4,7 @@ import sys,json,os
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
-D=sys.argv[1]+'/@fontsource/';R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src-v2')
+D=sys.argv[1]+'/@fontsource/';R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src')
 A=D+'alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2';Z=D+'zilla-slab/files/zilla-slab-latin-600-normal.woff2'
 L=[*range(32,127),0xa0,0x2013,0x2018,0x2019,0x201c,0x201d,0x2026,0x2192]
 for s,d in((A,'alfa'),(Z,'zilla')):
