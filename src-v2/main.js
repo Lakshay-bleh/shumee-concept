@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {clamp,lerp,seg,ease,sst,hs,PI,wid,textW} from './geo.js'
+import {clamp,lerp,seg,ease,sst,hs,PI,wid,textW,bare} from './geo.js'
 import {C,wood,stuff} from './wood.js'
 import {init} from './tex.js'
 import {studio,SUN} from './studio.js'
@@ -52,7 +52,7 @@ const peg=keep(M.peg(1.32,3.35,.29)),RR=[1.42,1.22,1.03,.86,.70],rings=RR.map((R
 const eng=keep(M.engine()),str=keep(M.string(small?110:170,small?.05:.085,'#fffaf0')),carts=[...'COMEON'].map((c,i)=>keep(M.cart(c,C.pyel,i*1.9))),links=carts.map(()=>keep(M.string(26,small?.045:.075,'#fffaf0'))),streak=keep(new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:col('pyel')},l:{value:1}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform vec3 c;uniform float l;varying vec2 q;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float x=q.x*l,a=n(vec2(x*.5,q.y*26.))*.6+n(vec2(x*5.,q.y*60.))*.4;a=smoothstep(.50,.56,a)*step(.02,q.y)*step(q.y,.98);if(a<.02)discard;gl_FragColor=linearToOutputTexel(vec4(c,a));}`})));streak.renderOrder=-6
 const beat=[keep(M.mallet(C.pyel)),keep(M.mallet(C.pyel))]
 const cray=keep(M.crayon(C.pred))
-const skirt=keep(M.mesh(M.bare(M.KIND.cube()),stuff(new T.Color(1.25,1.24,1.22),'paper','',{s:.05,k:.1,roughness:.5})))
+const skirt=keep(M.mesh(bare(M.KIND.cube()),stuff(new T.Color(1.25,1.24,1.22),'paper','',{s:.05,k:.1,roughness:.5})))
 /* ---------- things cut to fit the screen ---------- */
 let D={},dyn=[],RH,RL
 function build(){dyn.forEach(o=>{scene.remove(o)});dyn=[];const add=o=>{o.visible=false;scene.add(o);dyn.push(o);return o},t=+tall
@@ -79,7 +79,7 @@ function build(){dyn.forEach(o=>{scene.remove(o)});dyn=[];const add=o=>{o.visibl
 
 /* ---------- what the crayon leaves behind ---------- */
 let ink=null
-function scrawl(){const rows=tall?[['I',1.75,-1.85,3.0],["DIDN'T",1.12,-1.95,1.28],['DO',1.75,-1.75,-1.15],['IT',1.75,-1.0,-3.4]]:[["I DIDN'T",3.0,-7.5,.45],['DO IT',3.0,-5.4,-3.5]];D.pts=write(rows);const R=D.wr=tall?.155:.36,P=D.pts,n=P.length-1,q=[-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]
+const HB=15.6/width("I DIDN'T");function scrawl(){const rows=tall?[['I',1.75,-1.85,3.0],["DIDN'T",1.12,-1.95,1.28],['DO',1.75,-1.75,-1.15],['IT',1.75,-1.0,-3.4]]:[["I DIDN'T",HB,-7.95,.55],['DO IT',HB*1.06,-5.5,-3.35]];D.pts=write(rows);const R=D.wr=tall?.155:.36,P=D.pts,n=P.length-1,q=[-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]
   const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:6},(_,i)=>[q[i*2],q[i*2+1],0]).flat(),3));const a=[],b=[];let c=0;for(let i=n;i>0;i--)if(!P[i].up){a.push(P[i-1].x,P[i-1].y,P[i].x,P[i].y);b.push(P[i-1].k,P[i].k);c++}
   g.setAttribute('s',new T.InstancedBufferAttribute(new Float32Array(a),4));g.setAttribute('k',new T.InstancedBufferAttribute(new Float32Array(b),2));g.instanceCount=c;const HX=tall?2.6:9.4,HY=5.4
   const rt=new T.WebGLRenderTarget(small?900:2048,small?1870:1176,{type:T.HalfFloatType,depthBuffer:true,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
@@ -87,10 +87,13 @@ function scrawl(){const rows=tall?[['I',1.75,-1.85,3.0],["DIDN'T",1.12,-1.95,1.2
    fragmentShader:`varying vec2 p;varying vec4 v;varying vec2 K;void main(){vec2 e=v.zw-v.xy,w=p-v.xy;float t=clamp(dot(w,e)/max(dot(e,e),1e-6),0.,1.);vec2 o=w-e*t;float d=length(o)/${R.toFixed(3)};if(d>1.1)discard;gl_FragDepth=clamp(d*.8,0.,1.);float sg=e.x*w.y-e.y*w.x;gl_FragColor=vec4(d*sign(sg),mix(K.x,K.y,t),1.,atan(e.y,e.x));}`}));m.frustumCulled=false
   const sc=new T.Scene;sc.add(m);const oc=new T.Color;gl.getClearColor(oc);const oa=gl.getClearAlpha();gl.setClearColor(0,0);gl.setRenderTarget(rt);gl.clear();gl.render(sc,new T.Camera);gl.setRenderTarget(null);gl.setClearColor(oc,oa);ink?.dispose();ink=rt
   /* plaster, with wax caught on the high spots */
-  const mt=stuff(new T.Color(1.32,1.31,1.29),'plaster',`vec2 q=vLP.xy/vec2(${(HX*2).toFixed(2)},${(HY*2).toFixed(2)})+.5;vec4 I=texture2D(tI,q);rgh=.12;
-   if(I.z>.5&&I.y<uK&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float d=abs(I.x),an=I.w;float along=vLP.x*cos(an)+vLP.y*sin(an);float st=vn(vec2(I.x*${tall?'9':'13'}.+3.,along*.55))*.6+vn(vec2(I.x*${tall?'24':'34'}.,along*1.3))*.4;float pr=.62+.34*vn(vec2(I.y*90.,3.))-.55*smoothstep(.55,1.05,d);
-    float tooth=texture2D(tA,vLP.xy*${tall?'.62':'.34'}).b*1.15*.55+fb(vLP.xy*${tall?'26':'15'}.)*.62;float cv=smoothstep(-.05,.07,pr+.42*(st-.5)-tooth+.10);float hv=smoothstep(.10,.42,pr+.5*(st-.5)-tooth+.10);
-    vec3 wx=uInk*(.86+.3*st);wx=mix(wx,wx*.74,hv*.6);diffuseColor.rgb=mix(diffuseColor.rgb,wx,cv*.97);rgh=mix(.12,-.24,cv);bmp=cv*.018+hv*.012;}`,{s:.34,k:.55,roughness:.78,lib:'uniform sampler2D tI;uniform float uK;uniform vec3 uInk;',u:{tI:{value:rt.texture},uK:{value:0},uInk:{value:col('pred')}}})
+  const mt=stuff(new T.Color(1.20,1.25,1.33),'plaster',`vec2 q=vLP.xy/vec2(${(HX*2).toFixed(2)},${(HY*2).toFixed(2)})+.5;vec4 I=texture2D(tI,q);rgh=.12;
+   if(I.z>.5&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){I.xyw/=I.z;float d=abs(I.x),an=I.w,on=step(I.y,uK)*smoothstep(1.04,.86,d+.12*(vn(vLP.xy*${tall?'34':'19'}.)-.5));
+    float z=${tall?'1.9':'1.'};float along=(vLP.x*cos(an)+vLP.y*sin(an))*z,ac=I.x*${(R*1).toFixed(3)}*z;
+    /* the tip drags lines, the plaster's tooth breaks them up */
+    float ln=vn(vec2(ac*30.+4.,along*.7))*.5+vn(vec2(ac*74.,along*1.6))*.5;vec4 T1=texture2D(tA,vLP.xy*z*.62),T2=texture2D(tA,vLP.yx*z*1.27+.2);float tooth=T1.b*.62+T2.b*.62;
+    float pr=.60+.22*vn(vec2(I.y*70.,3.))+.18*smoothstep(.2,.85,d)-.35*smoothstep(.86,1.,d);float v=pr+.62*(ln-.5)-(tooth-.42)*1.15;float cv=smoothstep(.30,.40,v)*on,hv=smoothstep(.55,.95,v)*on;
+    vec3 wx=uInk*mix(1.12,.80,hv);wx*=.93+.14*ln;diffuseColor.rgb=mix(diffuseColor.rgb,wx,cv*.96);rgh=mix(.12,-.20,cv*hv);bmp=(cv*.004+hv*.004)/z;}`,{s:.34,k:.42,roughness:.78,lib:'uniform sampler2D tI;uniform float uK;uniform vec3 uInk;',u:{tI:{value:rt.texture},uK:{value:0},uInk:{value:col('pred')}}})
   const pl=new T.PlaneGeometry(tall?14:44,16);pl.setAttribute('ex',new T.Float32BufferAttribute(new Float32Array(16),4));D.wall=new T.Mesh(pl,mt);D.wall.receiveShadow=true;D.wall.visible=false;D.wall.frustumCulled=false;scene.add(D.wall);dyn.push(D.wall)
   const cg=new T.DodecahedronGeometry(1,0),cn=small?70:130;const ce=new Float32Array(cg.attributes.position.count*4);cg.setAttribute('ex',new T.BufferAttribute(ce,4));D.crumb=new T.InstancedMesh(cg,stuff(C.pred,'wax','',{roughness:.6}),cn);D.crumb.castShadow=D.crumb.receiveShadow=true;D.crumb.frustumCulled=false;D.crumb.visible=false;scene.add(D.crumb);dyn.push(D.crumb)}
 const penAt=k=>{const P=D.pts;let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m].k<=k?a=m:b=m}const p=P[a],q=P[b],u=clamp((k-p.k)/(q.k-p.k||1));return[lerp(p.x,q.x,u),lerp(p.y,q.y,u),q.up?arc(u):0,Math.atan2(q.y-p.y,q.x-p.x)]}
@@ -120,16 +123,16 @@ function heap(t){const c=clock(t),zz=ease(seg(t,.42,.6));rowView();const v0=cs.v
 
 /* ---------- 2. Three in the morning ---------- */
 const HIT=.46
-function dark(t){const S=tall?3.0:5.0,hit=t>=HIT,rec=out(seg(t,HIT,HIT+.09));night=hit?0:1;view({el:lerp(42,48,t),az:lerp(-7,5,t),vh:lerp(tall?9.4:9.6,tall?15:21,rec),y:lerp(tall?1.1:1.8,tall?3.1:5.6,rec),z:0,mx:1.4});ground(0)
+function dark(t){const S=tall?2.8:4.5,hit=t>=HIT,rec=out(seg(t,HIT,HIT+.09));night=hit?0:1;view({el:lerp(42,48,t),az:lerp(-7,5,t),vh:lerp(tall?9.4:9.6,tall?15:21,rec),y:lerp(tall?1.1:1.8,tall?3.1:5.6,rec),z:0,mx:1.4});ground(0)
   const sq=hit?spr('cube',0,300,9):(SP.cube={x:.16,v:0},0);cube.visible=true;cube.scale.set(S*(1+sq*.3),S*(1-sq),S*(1+sq*.3));cube.position.set(0,S*(1-sq)/2,0);cube.rotation.set(0,-45*rad,0)
   /* a foot: only ever its shadow. (sx,sz) is where the shadow should fall; the foot itself is up the light from there */
-  const put=(sx,sz,y,g,sc,tw)=>{foot.visible=true;const k=(y-g)/SD.y;foot.position.set(sx+SD.x*k,y,sz+SD.z*k);foot.scale.setScalar(sc);foot.rotation.set(-PI/2,0,tw)}
+  const put=(sx,sz,y,g,sc,tw)=>{foot.visible=true;y=Math.max(y,g+1.1);const k=(y-g)/SD.y;foot.position.set(sx+SD.x*k,y,sz+SD.z*k);foot.scale.setScalar(sc);foot.rotation.set(-PI/2,0,tw)}
   const fs=tall?1.7:2.75,A=tall?[-2.0,2.7]:[-7.0,1.6]
-  if(t>.05&&t<.30){const d=1-ease(seg(t,.05,.15)),u=ease(seg(t,.21,.30));put(A[0]-d*6+u*3,A[1]+d*5+u*1,.2+d*3+u*3,0,fs*(1+d*.5+u*.2),.15)}
-  else if(!hit&&t>=.30){const u=seg(t,.30,HIT),d=1-u*u;put(lerp(tall?-3:-7,.0,ease(clamp(u*1.5))),lerp(tall?4:4.5,0,ease(clamp(u*1.5))),S+.15+d*4.2,S,fs*(1.12+d*.35),-.12)}
-  if(hit){const Dd=cs.vh/2/TF,far=34,gk=(Dd+far)/Dd,VW=cs.vh*asp,cap=tall?VW*.62:Math.min(cs.vh*.56,VW*.94/2.62);D.ow.forEach((q,i)=>{q.visible=true;q.quaternion.copy(cam.quaternion);const b=back(seg(t,HIT+i*.012,HIT+.05+i*.012)),sh=1+.035*Math.sin(tm*22+i)*(1-seg(t,HIT,.66)),k=cap*gk*b*sh;q.scale.set(Math.max(.001,k),Math.max(.001,k*(tall?1:1)),1);const tw=cap*(q0w[0]+q0w[1]+.08);P0.set(tall?0:(i?tw/2-cap*q0w[1]/2:-tw/2+cap*q0w[0]/2)*gk,(tall?(i?.02:.02+.36):-.02)*cs.vh*gk*(1)-(tall?0:.0),-far).applyQuaternion(cam.quaternion);P0.x+=cs.x;P0.y+=cs.y;q.position.copy(P0)})
+  if(t>.04&&t<.26){const d=1-ease(seg(t,.04,.12)),u=ease(seg(t,.19,.26));put(A[0]-d*6+u*3,A[1]+d*5+u*1,.2+d*3+u*3,0,fs*(1+d*.5+u*.2),.15)}
+  else if(!hit&&t>=.26){const u=seg(t,.27,HIT),q=ease(seg(u,.45,1)),g=lerp(0,S,q),d=1-seg(u,.8,1);put(lerp(lerp(tall?-3.6:-8.5,tall?-1.2:-5.2,ease(clamp(u*2))),tall?-.1:-.3,q),lerp(tall?3.6:3.0,.35,q),g+1.1+d*2.6,g,fs*(1.18+d*.22),lerp(-.05,-.2,q))}
+  if(hit){const Dd=cs.vh/2/TF,far=34,gk=(Dd+far)/Dd,VW=cs.vh*asp,cap=tall?VW*.62:Math.min(cs.vh*.53,VW*.94/2.62);D.ow.forEach((q,i)=>{q.visible=true;q.quaternion.copy(cam.quaternion);const b=back(seg(t,HIT+i*.012,HIT+.05+i*.012)),sh=1+.035*Math.sin(tm*22+i)*(1-seg(t,HIT,.66)),k=cap*gk*b*sh;q.scale.set(Math.max(.001,k),Math.max(.001,k*(tall?1:1)),1);const tw=cap*(q0w[0]+q0w[1]+.08);P0.set(tall?0:(i?tw/2-cap*q0w[1]/2:-tw/2+cap*q0w[0]/2)*gk,(tall?(i?.0:.35):-.105)*cs.vh*gk*(1)-(tall?0:.0),-far).applyQuaternion(cam.quaternion);P0.x+=cs.x;P0.y+=cs.y;q.position.copy(P0)})
     /* and off it goes, on the other foot */
-    const u=seg(t,.52,.99)*5,n=Math.floor(u),f=u-n;if(u<5){const X=i=>tall?(i%2?-1.4:1.7):6.6+i*2.9,Z=i=>tall?2.6+i*2.3:5.0-i*.4;const y=f<.72?arc(f/.72)*3.4:0,g=f<.72?ease(f/.72):1;put(lerp(n?X(n-1):0,X(n),g),lerp(n?Z(n-1):0,Z(n),g),.2+y+(n?0:S*(1-g)),0,fs*(1+y*.07),-.45)}}}
+    const u=seg(t,.52,.99)*5,n=Math.floor(u),f=u-n;if(u<5){const X=i=>tall?(i%2?-1.4:1.7):6.6+i*2.9,Z=i=>tall?2.0+i*1.6:3.4-i*.5;const y=f<.72?arc(f/.72)*3.4:0,g=f<.72?ease(f/.72):1;put(lerp(n?X(n-1):0,X(n),g),lerp(n?Z(n-1):0,Z(n),g),.2+y+(n?0:S*(1-g)),0,fs*(1+y*.07),-.45)}}}
 const q0w=[wid('O'),wid('W')]
 
 /* ---------- 3. Rings ---------- */
@@ -137,7 +140,7 @@ const ORD=[[2,0,4,1,3],[4,3,2,1,0],[0,1,2,4,3]],WIN=[[.02,.34],[.36,.66],[.68,1.
 function stack(t){const S=tall?1.5:2.5,px=tall?0:4.9,pz=tall?-1.6:1.2,top=.42+.25;view({el:tall?55:54,az:lerp(-7,6,t),vh:tall?11.4:11,x:0,y:tall?.8:1.5,z:0});ground(0);peg.visible=true;peg.scale.setScalar(S);peg.position.set(px,0,pz)
   ORD.forEach((o,k)=>{const[a,b]=WIN[k];if(t<a||t>=b)return;const lv=seg(t,b-.045,b);o.forEach((r,n)=>{const d0=a+.01+n*.036,u=seg(t,d0,d0+.05),q=rings[r];q.visible=u>0;if(!q.visible)return;const y=top+n*.50,fall=bounce(u),wb=spr('rg'+k+n,u>=.36?0:1,120,3.2),wrong=k<2||n>2?1:.35,tilt=.16*wrong*wb*(u<.36?u/.36:1)+(k==2&&n==4?.10:0)+(k==0?.035*Math.sin(n*4+1):0),sp=tm*7*Math.abs(wb)+n*2
       const yy=(y+(1-fall)*(7+n*.3))*S+lv*lv*(24+n*5);q.scale.setScalar(S);q.position.set(px+lv*lv*(n%2?1:-1)*3+Math.sin(sp)*tilt*.2,yy,pz+lv*lv*3);q.rotation.set(Math.sin(sp)*tilt+lv*2*(n%2?1:-1),n*1.3,Math.cos(sp)*tilt+lv*1.4,'XYZ')})})
-  const lay=(ws,a,b,cap)=>{const v=seg(t,a,a+.03),g=seg(t,b-.03,b);if(v<=0||g>=1)return;const wd=tall?W*1.06:W*.60,k=Math.min(cap,...ws.map(q=>wd/q.w));ws.forEach((q,j)=>{q.visible=true;const e=back(v)*(1-g);q.scale.set(k,k*(tall?1.5:1.45)*Math.max(.001,e),1);q.position.set(tall?0:-W*.5*1.10+.55+k*q.w/2,.005,(tall?4.9:.9)+(j-(ws.length-1)/2)*k*(tall?1.5:1.45)*1.12+k*.6)})}
+  const lay=(ws,a,b,cap)=>{const v=seg(t,a,a+.03),g=seg(t,b-.03,b);if(v<=0||g>=1)return;const wd=tall?W*1.06:W*.57,k=Math.min(cap,...ws.map(q=>wd/q.w));ws.forEach((q,j)=>{q.visible=true;const e=back(v)*(1-g);q.scale.set(k,k*(tall?1.5:1.45)*Math.max(.001,e),1);q.position.set(tall?0:-W*.5*1.10+.55+k*q.w/2,.005,(tall?4.9:.9)+(j-(ws.length-1)/2)*k*(tall?1.5:1.45)*1.12+k*.6)})}
   lay(D.wrong,.17,.345,9);lay(D.still,.52,.67,9);lay(D.perf,.875,2,9)}
 
 /* ---------- 4. Come on ---------- */
@@ -152,7 +155,7 @@ function haul(t){const fl=tall?-3.7:-4.5,S=tall?1.0:1.72,L=tall?3.9:5.5,X0=-W/2-
       if(last){/* tips over its back wheels, then comes along on its side */const pv=c.w/2-.02,q=f*PI/2;c.body.rotation.z=-q;c.body.position.set(pv-pv*Math.cos(q),pv*Math.sin(q),0);if(d>=1){c.body.position.y+=Math.abs(Math.sin(cx*5))*.012;c.rotation.y=-.06-Math.sin(cx*1.7)*.05}
         const on=d>=1;streak.visible=near&&on;if(on){const xs=fallAt-L*.7,xe=cx-w*.3,l=Math.max(.1,xe-xs);streak.scale.set(l,1,L*.28);streak.position.set(-(xs+xe)/2,fl+.004,.1);streak.material.uniforms.l.value=l}}
       c.rotation.z=last?0:Math.sin(cx*2.6+i*2)*.012;wheels(c.body.wheels,last&&d>.5?-tm*2.5:-cx/L)
-      if(near){const y0=fl+.18*L,ya=i?y0:hy,xb=cx+w/2+.05*L,yb=last?lerp(y0,fl+(c.w)*L,f):y0,xc=last?lerp(xb,cx+w/2+.0*L-(0),f):xb,sg=(last?lerp(.10,.0,f):.10)*L*.4,hx=i?x+.05*L*-1:ex-S*2.78;links[i].set([[-hx,ya,0],[-lerp(hx,xc,.33),lerp(ya,yb,.33)-sg,0],[-lerp(hx,xc,.66),lerp(ya,yb,.66)-sg,0],[-xc,yb,0]])}
+      if(near){const y0=fl+.18*L,ya=i?y0:hy,xb=cx+w/2+.05*L,q=last?-c.body.rotation.z:0,ex0=-(c.w/2+.055),yb=last?fl+(-ex0*Math.sin(q)+.18*Math.cos(q)+c.body.position.y)*L:y0,xc=last?cx-(ex0*Math.cos(q)+.18*Math.sin(q)+c.body.position.x)*L:xb,sg=(last?lerp(.10,.0,f):.10)*L*.4,hx=i?x+.05*L*-1:ex-S*2.78;links[i].set([[-hx,ya,0],[-lerp(hx,xc,.33),lerp(ya,yb,.33)-sg,0],[-lerp(hx,xc,.66),lerp(ya,yb,.66)-sg,0],[-xc,yb,0]])}
       x=cx-w/2})}
 const wheels=(L,d)=>L.forEach(q=>{q.children[0].rotation.y=0;q.rotation.z=-(d/q.r)*(q.rotation.y>1?-1:1)})
 
