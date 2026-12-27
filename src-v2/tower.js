@@ -17,6 +17,7 @@ export function tower(add,tall,M,C,wood,snd){
   const g=.003;mk('age',0,.5,0,{age:0});mk('age',0,1.5+g,0,{age:1,ry:.05});mk('pil',-2.35,1);mk('pil',2.35,1);mk('plank',-1.52,2.25+g*2);mk('plank',1.52,2.25+g*2)
   mk('age',0,3+g*3,0,{age:2,ry:-.06});mk('age',0,4+g*4,0,{age:3,ry:.04});mk('arch',-1.98,3+g*3,0,{c:C.pcrm});mk('arch',1.98,3+g*3,0,{c:C.pcrm});mk('drum',-1.98,4+g*4,0);mk('drum',1.98,4+g*4,0);mk('plank',-1.42,4.75+g*5);mk('plank',1.42,4.75+g*5);mk('tri',-2.0,5.5+g*6,0,{c:C.pred});mk('tri',2.0,5.5+g*6,0,{c:C.pred})
   mk('age',0,5.5+g*6,0,{age:4,ry:-.05});mk('age',0,6.5+g*7,0,{age:5,ry:.07});mk('age',0,7.5+g*8,0,{age:6,ry:-.04})
+  if(!tall)for(const d of[-1,1]){mk('pil',d*4.15,1);mk('pil',d*5.75,1);mk('plank',d*4.95,2.25+g*2,0,{c:d<0?C.pcrm:0});mk('arch',d*4.95,3+g*3);mk('tri',d*4.95,4+g*4,0,{c:C.pred})}
   const R=.66*S,bb=new Body({mass:3.2,material:mt,shape:new Sphere(R),linearDamping:.05,angularDamping:.1}),bq=add(M.mesh(M.ballGeo(1),wood(C.pred,{seed:5,wear:1.2})));bq.scale.setScalar(R);let ball=false
   const hand=new Body({mass:0,type:Body.STATIC,collisionFilterGroup:0,collisionFilterMask:0});w.addBody(hand);let con=null,held=null,hp=new T.Plane,on=false,down=0,backs=0,fell=false,touched=false,re=null
   const o={line:'Your turn.'},ro=new T.Vector3,rd=new T.Vector3,q0=new T.Quaternion,v0=new T.Vector3,v1=new T.Vector3

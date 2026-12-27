@@ -72,7 +72,7 @@ export function foot(){const cap=(x,y,a,b,c,d,r0,r1)=>{const ex=c-a,ey=d-b,t=cla
   const f=(x,y)=>{let d=su(cap(x,y,.0,-1.28,.05,-.8,.45,.40),cap(x,y,.10,-.8,.14,.40,.40,.46),.2);d=su(d,cap(x,y,-.24,.50,.26,.40,.43,.40),.3);const T5=[[-.40,.78,-.47,1.30,.15,.235],[-.10,.86,-.115,1.45,.085,.145],[.135,.80,.15,1.36,.075,.13],[.345,.70,.385,1.19,.07,.12],[.52,.55,.60,.95,.07,.115]];for(const q of T5)d=Math.max(d,cap(x,y,...q));return d}
   const m=mesh(saw(-1,1,-1.9,1.75,f,.2,{res:50}),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));m.receiveShadow=false;return m}
 /* ---------- the toy box: boards, finger joints, a plank lid on brass hinges ---------- */
-export function toybox(w,h,d){const g=new T.Group,t=.42,s=.62,B=(a,b,c,o)=>{const q=block(a,b,c,.03);return mesh(q,wood(C.pblue,{box:q.half,scale:s,...o}))},add=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m}
+export function toybox(w,h,d,t=.42){const g=new T.Group,s=.62,B=(a,b,c,o)=>{const q=block(a,b,c,.03);return mesh(q,wood(C.pblue,{box:q.half,scale:s,...o}))},add=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m}
   const n=6,f=h/n;add(B(w-2*t,h,t,{seed:1.2,faces:[0,0,1],wear:1.5}),0,h/2,d/2-t/2);add(B(w-2*t,h,t,{seed:2.2,on:0}),0,h/2,-d/2+t/2);for(const x of[1,-1])add(B(t,h,d-2*t,{seed:3+x,on:0,grain:'z'}),x*(w/2-t/2),h/2,0)
   for(const x of[1,-1])for(const z of[1,-1])for(let i=0;i<n;i++)add(B(t+.012,f-.012,t+.012,{seed:i%2?1.2+i*.3:4.4+i*.3,on:0,grain:i%2?'x':'z'}),x*(w/2-t/2),f*(i+.5),z*(d/2-t/2))
   add(B(w-t*1.6,.3,d-t*1.6,{seed:6,on:0}),0,.2,0)

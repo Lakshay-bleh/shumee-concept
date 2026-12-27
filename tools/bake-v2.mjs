@@ -19,7 +19,7 @@ const snap=B=>B.map(b=>[b.translation(),b.rotation()]).map(([p,q])=>[{x:p.x,y:p.
 function tip(t,sd){const W=t?4.62:17.8,{w,fix,add}=world(),B=[],r=BALL(t);fix(60,1,60,0,-1,0)
   for(const[c,x,y,s,bw,bh]of ROW(t)){const b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x,y,0).setCcdEnabled(true));w.createCollider(C.roundCuboid(bw*s/2-.02,bh*s/2-.02,(DEPTH/2+.03)*s-.02,.02).setFriction(.5).setRestitution(.15),b);B.push(b)}
   const ball=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(-W/2-r-(t?1.2:3),r,t?.35:.25).setLinvel(t?11:24,0,0).setAngvel({x:0,y:0,z:-(t?11:24)/r}).setCcdEnabled(true));w.createCollider(C.ball(r).setFriction(.5).setRestitution(.3).setDensity(t?4:3.5),ball);B.push(ball)
-  const H=HEAP(t),born=[],wide=W/2-(t?.55:1);H.forEach(([k,c,s],i)=>{const y=60+i*4,b=add(k,s,[(hs(i)*2-1)*wide,y,-.4+(hs(i+50)-.5)*(t?1.0:2)],quat(hs(i+9)*6,hs(i+19)*6,hs(i+29)*6));b.setEnabled(false);B.push(b);born.push((t?1.05:1.6)+i*(t?.034:.03)+(i>40?.1:0))})
+  const H=HEAP(t),born=[],wide=W/2-(t?.55:1);H.forEach(([k,c,s],i)=>{const y=60+i*4,b=add(k,s,[(hs(i)*2-1)*wide,y,-.4+(hs(i+50)-.5)*(t?1.0:2)],quat(hs(i+9)*6,hs(i+19)*6,hs(i+29)*6));b.setEnabled(false);B.push(b);born.push(1.62+i*(t?.034:.03)+(i>40?.1:0))})
   let walls=false;const F=[];for(let k=0;k<=240*5.6;k++){const T=k/240;if(k%(240/FPS)==0)F.push(snap(B).map(([p,q],i)=>i>=6&&T<born[i-6]?[{x:0,y:30,z:0},{x:0,y:0,z:0,w:1}]:[p,q]))
     /* a little help down the row, so the last one goes last */
     const kick=(at,i,lv,av)=>{const j=n=>1+(hs(sd*13+i*5+n)-.5)*1.1;lv=lv.map((v,n)=>v*j(n));av=av.map((v,n)=>v*j(n+3)+(hs(sd*7+i*3+n)-.5)*3);if(k==Math.round(240*at)){B[i].setLinvel({x:lv[0],y:lv[1],z:lv[2]},true);B[i].setAngvel({x:av[0],y:av[1],z:av[2]},true)}}

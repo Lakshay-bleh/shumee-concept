@@ -52,7 +52,7 @@ const peg=keep(M.peg(1.32,3.35,.29)),RR=[1.42,1.22,1.03,.86,.70],rings=RR.map((R
 const eng=keep(M.engine()),str=keep(M.string(small?110:170,small?.05:.085,'#fffaf0')),carts=[...'COMEON'].map((c,i)=>keep(M.cart(c,C.pyel,i*1.9))),links=carts.map(()=>keep(M.string(26,small?.045:.075,'#fffaf0'))),streak=keep(new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:col('pyel')},l:{value:1}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform vec3 c;uniform float l;varying vec2 q;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float x=q.x*l,a=n(vec2(x*.5,q.y*26.))*.6+n(vec2(x*5.,q.y*60.))*.4;a=smoothstep(.50,.56,a)*step(.02,q.y)*step(q.y,.98);if(a<.02)discard;gl_FragColor=linearToOutputTexel(vec4(c,a));}`})));streak.renderOrder=-6
 const beat=[keep(M.mallet(C.pyel)),keep(M.mallet(C.pyel))]
 const cray=keep(M.crayon(C.pred))
-const skirt=keep(M.mesh(bare(M.KIND.cube()),stuff(new T.Color(1.25,1.24,1.22),'paper','',{s:.05,k:.1,roughness:.5})))
+const skirt=keep(M.mesh(bare(M.KIND.cube()),stuff(new T.Color(1.12,1.17,1.26),'paper','',{s:.05,k:.1,roughness:.5})))
 /* ---------- things cut to fit the screen ---------- */
 let D={},dyn=[],RH,RL
 function build(){dyn.forEach(o=>{scene.remove(o)});dyn=[];const add=o=>{o.visible=false;scene.add(o);dyn.push(o);return o},t=+tall
@@ -62,7 +62,7 @@ function build(){dyn.forEach(o=>{scene.remove(o)});dyn=[];const add=o=>{o.visibl
   D.heap=crowds(HEAP(t),6)
   /* the box and what goes in it */
   const[bw,bh,bd]=BOX(t),L=LOAD(t);D.load=crowds(L,0);D.odd=[];let rg=0;L.forEach(([k,c,s],i)=>{if(k[0]=='L'){const b=add(M.letterBlock(k[1],PAINT[c],C.pcrm,{k:i}));b.scale.setScalar(s);D.odd.push([b,i])}if(k=='ring'){const b=add(M.mesh(M.ringGeo(1,.3,.38),wood(PAINT[c],{seed:i,wear:.9})));b.scale.setScalar(s);D.odd.push([b,i])}if(k=='engine')D.eng=[i,s]})
-  D.box=add(M.toybox(bw,bh,bd));const word=M.painted('TIDY.',C.pcrm,{scale:.62,seed:1.2,wear:1.4}),k=Math.min(bh*.56,(bw-1.5)/word.w);word.scale.setScalar(k);word.position.set(0,bh/2,bd/2+.006);D.box.add(word);D.box.word=k;D.box.ww=word.w
+  D.box=add(M.toybox(bw,bh,bd,t?.26:.42));const word=M.painted('TIDY.',C.pcrm,{scale:.62,seed:1.2,wear:1.4}),k=Math.min(bh*.56,(bw-(t?.95:1.5))/word.w);word.scale.setScalar(k);word.position.set(0,bh/2,bd/2+.006);D.box.add(word);D.box.word=k;D.box.ww=word.w
   D.last=add(M.letterBlock('A',C.pred,C.pcrm,{k:3}))
   /* xylophone */
   const n=tall?7:5,bh0=tall?1.12:1.60,gp=tall?.16:.22,cols=tall?1:2;D.bars=[];D.hits=[];const full=n*(bh0+gp)-gp;for(let i=0;i<n;i++){const wd=tall?lerp(6.6,5.4,i/(n-1)):lerp(20,14.6,i/(n-1)),b=add(M.bar(wd,bh0,i%2?C.pyel:C.pblue,i*2.3+1));b.y0=full/2-bh0/2-i*(bh0+gp)-.36;D.bars.push(b)
@@ -79,21 +79,21 @@ function build(){dyn.forEach(o=>{scene.remove(o)});dyn=[];const add=o=>{o.visibl
 
 /* ---------- what the crayon leaves behind ---------- */
 let ink=null
-const HB=15.6/width("I DIDN'T");function scrawl(){const rows=tall?[['I',1.75,-1.85,3.0],["DIDN'T",1.12,-1.95,1.28],['DO',1.75,-1.75,-1.15],['IT',1.75,-1.0,-3.4]]:[["I DIDN'T",HB,-7.95,.55],['DO IT',HB*1.06,-5.5,-3.35]];D.pts=write(rows);const R=D.wr=tall?.155:.36,P=D.pts,n=P.length-1,q=[-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]
-  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:6},(_,i)=>[q[i*2],q[i*2+1],0]).flat(),3));const a=[],b=[];let c=0;for(let i=n;i>0;i--)if(!P[i].up){a.push(P[i-1].x,P[i-1].y,P[i].x,P[i].y);b.push(P[i-1].k,P[i].k);c++}
-  g.setAttribute('s',new T.InstancedBufferAttribute(new Float32Array(a),4));g.setAttribute('k',new T.InstancedBufferAttribute(new Float32Array(b),2));g.instanceCount=c;const HX=tall?2.6:9.4,HY=5.4
+const HB=15.6/width("I DIDN'T");function scrawl(){const rows=tall?[['I',1.42,-1.95,2.4],["DIDN'T",4.15/width("DIDN'T"),-2.08,1.02],['DO',1.72,-1.85,-1.1],['IT',1.66,-.85,-3.05]]:[["I DIDN'T",HB,-7.95,.55],['DO IT',HB*1.06,-5.5,-3.35]];D.pts=write(rows);const R=D.wr=tall?.155:.36,P=D.pts,n=P.length-1,q=[-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]
+  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:6},(_,i)=>[q[i*2],q[i*2+1],0]).flat(),3));const a=[],b=[];let c=0,si=0;for(let i=1;i<=n;i++)if(P[i].up)si++;else{a.push(P[i-1].x,P[i-1].y,P[i].x,P[i].y);b.push(P[i-1].k,P[i].k,si);c++}
+  g.setAttribute('s',new T.InstancedBufferAttribute(new Float32Array(a),4));g.setAttribute('k',new T.InstancedBufferAttribute(new Float32Array(b),3));g.instanceCount=c;const HX=tall?2.6:9.4,HY=5.4
   const rt=new T.WebGLRenderTarget(small?900:2048,small?1870:1176,{type:T.HalfFloatType,depthBuffer:true,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
-  const m=new T.Mesh(g,new T.ShaderMaterial({blending:T.NoBlending,side:T.DoubleSide,vertexShader:`attribute vec4 s;attribute vec2 k;varying vec2 p;varying vec4 v;varying vec2 K;void main(){vec2 d=normalize(s.zw-s.xy+1e-6),n=vec2(-d.y,d.x);vec2 c=(position.x<0.?s.xy:s.zw)+(d*position.x+n*position.y)*${(R*1.12).toFixed(3)};p=c;v=s;K=k;gl_Position=vec4(c/vec2(${HX.toFixed(2)},${HY.toFixed(2)}),0.,1.);}`,
-   fragmentShader:`varying vec2 p;varying vec4 v;varying vec2 K;void main(){vec2 e=v.zw-v.xy,w=p-v.xy;float t=clamp(dot(w,e)/max(dot(e,e),1e-6),0.,1.);vec2 o=w-e*t;float d=length(o)/${R.toFixed(3)};if(d>1.1)discard;gl_FragDepth=clamp(d*.8,0.,1.);float sg=e.x*w.y-e.y*w.x;gl_FragColor=vec4(d*sign(sg),mix(K.x,K.y,t),1.,atan(e.y,e.x));}`}));m.frustumCulled=false
+  const m=new T.Mesh(g,new T.ShaderMaterial({blending:T.NoBlending,side:T.DoubleSide,vertexShader:`attribute vec4 s;attribute vec3 k;varying vec2 p;varying vec4 v;varying vec3 K;void main(){vec2 d=normalize(s.zw-s.xy+1e-6),n=vec2(-d.y,d.x);vec2 c=(position.x<0.?s.xy:s.zw)+(d*position.x+n*position.y)*${(R*1.12).toFixed(3)};p=c;v=s;K=k;gl_Position=vec4(c/vec2(${HX.toFixed(2)},${HY.toFixed(2)}),0.,1.);}`,
+   fragmentShader:`varying vec2 p;varying vec4 v;varying vec3 K;void main(){vec2 e=v.zw-v.xy,w=p-v.xy;float t=clamp(dot(w,e)/max(dot(e,e),1e-6),0.,1.);vec2 o=w-e*t;float d=length(o)/${R.toFixed(3)};if(d>1.1)discard;gl_FragDepth=(K.z+d*.4+(d>.70?40.:0.))/90.;float sg=e.x*w.y-e.y*w.x;gl_FragColor=vec4(d*sign(sg),mix(K.x,K.y,t),1.,atan(e.y,e.x));}`}));m.frustumCulled=false
   const sc=new T.Scene;sc.add(m);const oc=new T.Color;gl.getClearColor(oc);const oa=gl.getClearAlpha();gl.setClearColor(0,0);gl.setRenderTarget(rt);gl.clear();gl.render(sc,new T.Camera);gl.setRenderTarget(null);gl.setClearColor(oc,oa);ink?.dispose();ink=rt
   /* plaster, with wax caught on the high spots */
-  const mt=stuff(new T.Color(1.20,1.25,1.33),'plaster',`vec2 q=vLP.xy/vec2(${(HX*2).toFixed(2)},${(HY*2).toFixed(2)})+.5;vec4 I=texture2D(tI,q);rgh=.12;
-   if(I.z>.5&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){I.xyw/=I.z;float d=abs(I.x),an=I.w,on=step(I.y,uK)*smoothstep(1.04,.86,d+.12*(vn(vLP.xy*${tall?'34':'19'}.)-.5));
+  const mt=stuff(new T.Color(1.17,1.25,1.38),'plaster',`vec2 q=vLP.xy/vec2(${(HX*2).toFixed(2)},${(HY*2).toFixed(2)})+.5;vec4 I=texture2D(tI,q);rgh=.12;
+   if(I.z>.5&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){I.xyw/=I.z;float d=abs(I.x),an=I.w,on=step(I.y,uK)*step(d,1.07);
     float z=${tall?'1.9':'1.'};float along=(vLP.x*cos(an)+vLP.y*sin(an))*z,ac=I.x*${(R*1).toFixed(3)}*z;
     /* the tip drags lines, the plaster's tooth breaks them up */
-    float ln=vn(vec2(ac*30.+4.,along*.7))*.5+vn(vec2(ac*74.,along*1.6))*.5;vec4 T1=texture2D(tA,vLP.xy*z*.62),T2=texture2D(tA,vLP.yx*z*1.27+.2);float tooth=T1.b*.62+T2.b*.62;
-    float pr=.60+.22*vn(vec2(I.y*70.,3.))+.18*smoothstep(.2,.85,d)-.35*smoothstep(.86,1.,d);float v=pr+.62*(ln-.5)-(tooth-.42)*1.15;float cv=smoothstep(.30,.40,v)*on,hv=smoothstep(.55,.95,v)*on;
-    vec3 wx=uInk*mix(1.12,.80,hv);wx*=.93+.14*ln;diffuseColor.rgb=mix(diffuseColor.rgb,wx,cv*.96);rgh=mix(.12,-.20,cv*hv);bmp=(cv*.004+hv*.004)/z;}`,{s:.34,k:.42,roughness:.78,lib:'uniform sampler2D tI;uniform float uK;uniform vec3 uInk;',u:{tI:{value:rt.texture},uK:{value:0},uInk:{value:col('pred')}}})
+    float ln=vn(vec2(ac*26.+4.,along*.35))*.55+vn(vec2(ac*60.,along*.8))*.45;vec2 g2=vLP.xy*z;float gr=vn(g2*17.)*.42+vn(g2.yx*31.+5.)*.36+vn(g2*63.)*.22;
+    float pr=.60+.16*vn(vec2(I.y*60.,3.))+.10*(1.-d)-.34*smoothstep(.62,1.02,d);float v=pr+.72*(ln-.5)-gr;float cv=smoothstep(-.05,.05,v)*on,hv=smoothstep(.10,.42,v)*on;
+    vec3 wx=uInk*mix(1.18,.86,hv);diffuseColor.rgb=mix(diffuseColor.rgb,wx,cv*mix(.86,.98,hv));rgh=mix(.12,-.16,hv);bmp=cv*.0022/z;}`,{s:.34,k:.42,roughness:.78,lib:'uniform sampler2D tI;uniform float uK;uniform vec3 uInk;',u:{tI:{value:rt.texture},uK:{value:0},uInk:{value:col('pred')}}})
   const pl=new T.PlaneGeometry(tall?14:44,16);pl.setAttribute('ex',new T.Float32BufferAttribute(new Float32Array(16),4));D.wall=new T.Mesh(pl,mt);D.wall.receiveShadow=true;D.wall.visible=false;D.wall.frustumCulled=false;scene.add(D.wall);dyn.push(D.wall)
   const cg=new T.DodecahedronGeometry(1,0),cn=small?70:130;const ce=new Float32Array(cg.attributes.position.count*4);cg.setAttribute('ex',new T.BufferAttribute(ce,4));D.crumb=new T.InstancedMesh(cg,stuff(C.pred,'wax','',{roughness:.6}),cn);D.crumb.castShadow=D.crumb.receiveShadow=true;D.crumb.frustumCulled=false;D.crumb.visible=false;scene.add(D.crumb);dyn.push(D.crumb)}
 const penAt=k=>{const P=D.pts;let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m].k<=k?a=m:b=m}const p=P[a],q=P[b],u=clamp((k-p.k)/(q.k-p.k||1));return[lerp(p.x,q.x,u),lerp(p.y,q.y,u),q.up?arc(u):0,Math.atan2(q.y-p.y,q.x-p.x)]}
@@ -110,7 +110,7 @@ const ground=y=>{floor.visible=true;floor.position.y=y;wall.visible=false}
 /* ---------- 0. Tidy ---------- */
 const rowView=o=>view({el:tall?4:5,y:tall?3.6:2.35,vh:need(tall?4.62:17.5,10),...o})
 const crooked=t=>{const a=1-ease(seg(t,.46,.52)),b=back(seg(t,.80,.84));return clamp(a+b,0,1.2)}
-function tidy(t){const z=ease(seg(t,.2,.38))*(1-ease(seg(t,.62,.76))),R=ROW(+tall),last=R[4];rowView();const vh=cs.vh;Object.assign(cs,{vh:lerp(vh,tall?3.7:4.4,z),x:lerp(0,tall?.2:last[1]-.6,z),y:lerp(cs.y,last[2]+(tall?.5:.75),z),el:lerp(cs.el,16,z),az:lerp(0,tall?-6:-16,z)});ground(0)
+function tidy(t){const z=ease(seg(t,.2,.38))*(1-ease(seg(t,.62,.76))),R=ROW(+tall),last=R[4];rowView();const vh=cs.vh;Object.assign(cs,{vh:lerp(vh,tall?6.2:4.4,z),x:lerp(0,tall?.95:last[1]-.6,z),y:lerp(cs.y,last[2]+(tall?-.1:.75),z),el:lerp(cs.el,16,z),az:lerp(0,tall?-6:-16,z)});ground(0)
   const c=Math.max(crooked(t)*(fix>0?Math.max(0,1-fix*6):1),0);D.row.forEach((b,i)=>{const r=R[i];b.visible=true;b.position.set(r[1],r[2],0);b.rotation.set(0,0,0);if(i==4){b.rotation.y=(tall?-.085:-.17)*c;b.position.z=.24*c;b.position.x+=.05*c}})}
 
 /* ---------- 1. Four seconds ---------- */
@@ -123,28 +123,28 @@ function heap(t){const c=clock(t),zz=ease(seg(t,.42,.6));rowView();const v0=cs.v
 
 /* ---------- 2. Three in the morning ---------- */
 const HIT=.46
-function dark(t){const S=tall?2.8:4.5,hit=t>=HIT,rec=out(seg(t,HIT,HIT+.09));night=hit?0:1;view({el:lerp(42,48,t),az:lerp(-7,5,t),vh:lerp(tall?9.4:9.6,tall?15:21,rec),y:lerp(tall?1.1:1.8,tall?3.1:5.6,rec),z:0,mx:1.4});ground(0)
+function dark(t){const S=tall?2.8:4.5,hit=t>=HIT,rec=out(seg(t,HIT,HIT+.09));night=hit?0:1;view({el:lerp(42,48,t),az:lerp(-7,5,t),vh:lerp(tall?9.4:9.6,tall?17:21,rec),y:lerp(tall?1.1:1.8,tall?5.6:5.6,rec),z:0,mx:1.4});ground(0)
   const sq=hit?spr('cube',0,300,9):(SP.cube={x:.16,v:0},0);cube.visible=true;cube.scale.set(S*(1+sq*.3),S*(1-sq),S*(1+sq*.3));cube.position.set(0,S*(1-sq)/2,0);cube.rotation.set(0,-45*rad,0)
   /* a foot: only ever its shadow. (sx,sz) is where the shadow should fall; the foot itself is up the light from there */
   const put=(sx,sz,y,g,sc,tw)=>{foot.visible=true;y=Math.max(y,g+1.1);const k=(y-g)/SD.y;foot.position.set(sx+SD.x*k,y,sz+SD.z*k);foot.scale.setScalar(sc);foot.rotation.set(-PI/2,0,tw)}
   const fs=tall?1.7:2.75,A=tall?[-2.0,2.7]:[-7.0,1.6]
   if(t>.04&&t<.26){const d=1-ease(seg(t,.04,.12)),u=ease(seg(t,.19,.26));put(A[0]-d*6+u*3,A[1]+d*5+u*1,.2+d*3+u*3,0,fs*(1+d*.5+u*.2),.15)}
   else if(!hit&&t>=.26){const u=seg(t,.27,HIT),q=ease(seg(u,.45,1)),g=lerp(0,S,q),d=1-seg(u,.8,1);put(lerp(lerp(tall?-3.6:-8.5,tall?-1.2:-5.2,ease(clamp(u*2))),tall?-.1:-.3,q),lerp(tall?3.6:3.0,.35,q),g+1.1+d*2.6,g,fs*(1.18+d*.22),lerp(-.05,-.2,q))}
-  if(hit){const Dd=cs.vh/2/TF,far=34,gk=(Dd+far)/Dd,VW=cs.vh*asp,cap=tall?VW*.62:Math.min(cs.vh*.53,VW*.94/2.62);D.ow.forEach((q,i)=>{q.visible=true;q.quaternion.copy(cam.quaternion);const b=back(seg(t,HIT+i*.012,HIT+.05+i*.012)),sh=1+.035*Math.sin(tm*22+i)*(1-seg(t,HIT,.66)),k=cap*gk*b*sh;q.scale.set(Math.max(.001,k),Math.max(.001,k*(tall?1:1)),1);const tw=cap*(q0w[0]+q0w[1]+.08);P0.set(tall?0:(i?tw/2-cap*q0w[1]/2:-tw/2+cap*q0w[0]/2)*gk,(tall?(i?.0:.35):-.105)*cs.vh*gk*(1)-(tall?0:.0),-far).applyQuaternion(cam.quaternion);P0.x+=cs.x;P0.y+=cs.y;q.position.copy(P0)})
+  if(hit){const Dd=cs.vh/2/TF,far=34,gk=(Dd+far)/Dd,VW=cs.vh*asp,cap=tall?Math.min(VW*.62,cs.vh*.285):Math.min(cs.vh*.53,VW*.94/2.62);D.ow.forEach((q,i)=>{q.visible=true;q.quaternion.copy(cam.quaternion);const b=back(seg(t,HIT+i*.012,HIT+.05+i*.012)),sh=1+.035*Math.sin(tm*22+i)*(1-seg(t,HIT,.66)),k=cap*gk*b*sh;q.scale.set(Math.max(.001,k),Math.max(.001,k*(tall?1:1)),1);const tw=cap*(q0w[0]+q0w[1]+.08);P0.set(tall?0:(i?tw/2-cap*q0w[1]/2:-tw/2+cap*q0w[0]/2)*gk,(tall?(i?-.215:.105):-.105)*cs.vh*gk*(1)-(tall?0:.0),-far).applyQuaternion(cam.quaternion);P0.x+=cs.x;P0.y+=cs.y;q.position.copy(P0)})
     /* and off it goes, on the other foot */
     const u=seg(t,.52,.99)*5,n=Math.floor(u),f=u-n;if(u<5){const X=i=>tall?(i%2?-1.4:1.7):6.6+i*2.9,Z=i=>tall?2.0+i*1.6:3.4-i*.5;const y=f<.72?arc(f/.72)*3.4:0,g=f<.72?ease(f/.72):1;put(lerp(n?X(n-1):0,X(n),g),lerp(n?Z(n-1):0,Z(n),g),.2+y+(n?0:S*(1-g)),0,fs*(1+y*.07),-.45)}}}
 const q0w=[wid('O'),wid('W')]
 
 /* ---------- 3. Rings ---------- */
 const ORD=[[2,0,4,1,3],[4,3,2,1,0],[0,1,2,4,3]],WIN=[[.02,.34],[.36,.66],[.68,1.2]]
-function stack(t){const S=tall?1.5:2.5,px=tall?0:4.9,pz=tall?-1.6:1.2,top=.42+.25;view({el:tall?55:54,az:lerp(-7,6,t),vh:tall?11.4:11,x:0,y:tall?.8:1.5,z:0});ground(0);peg.visible=true;peg.scale.setScalar(S);peg.position.set(px,0,pz)
+function stack(t){const S=tall?1.5:2.5,px=tall?0:4.9,pz=tall?-1.3:1.2,top=.42+.25;view({el:tall?55:54,az:lerp(-7,6,t),vh:tall?12.6:11,x:0,y:tall?1.3:1.5,z:0});ground(0);peg.visible=true;peg.scale.setScalar(S);peg.position.set(px,0,pz)
   ORD.forEach((o,k)=>{const[a,b]=WIN[k];if(t<a||t>=b)return;const lv=seg(t,b-.045,b);o.forEach((r,n)=>{const d0=a+.01+n*.036,u=seg(t,d0,d0+.05),q=rings[r];q.visible=u>0;if(!q.visible)return;const y=top+n*.50,fall=bounce(u),wb=spr('rg'+k+n,u>=.36?0:1,120,3.2),wrong=k<2||n>2?1:.35,tilt=.16*wrong*wb*(u<.36?u/.36:1)+(k==2&&n==4?.10:0)+(k==0?.035*Math.sin(n*4+1):0),sp=tm*7*Math.abs(wb)+n*2
       const yy=(y+(1-fall)*(7+n*.3))*S+lv*lv*(24+n*5);q.scale.setScalar(S);q.position.set(px+lv*lv*(n%2?1:-1)*3+Math.sin(sp)*tilt*.2,yy,pz+lv*lv*3);q.rotation.set(Math.sin(sp)*tilt+lv*2*(n%2?1:-1),n*1.3,Math.cos(sp)*tilt+lv*1.4,'XYZ')})})
-  const lay=(ws,a,b,cap)=>{const v=seg(t,a,a+.03),g=seg(t,b-.03,b);if(v<=0||g>=1)return;const wd=tall?W*1.06:W*.57,k=Math.min(cap,...ws.map(q=>wd/q.w));ws.forEach((q,j)=>{q.visible=true;const e=back(v)*(1-g);q.scale.set(k,k*(tall?1.5:1.45)*Math.max(.001,e),1);q.position.set(tall?0:-W*.5*1.10+.55+k*q.w/2,.005,(tall?4.9:.9)+(j-(ws.length-1)/2)*k*(tall?1.5:1.45)*1.12+k*.6)})}
+  const lay=(ws,a,b,cap)=>{const v=seg(t,a,a+.03),g=seg(t,b-.03,b);if(v<=0||g>=1)return;const wd=tall?W*1.03:W*.57,k=Math.min(cap,...ws.map(q=>wd/q.w));ws.forEach((q,j)=>{q.visible=true;const e=back(v)*(1-g);q.scale.set(k,k*(tall?1.5:1.45)*Math.max(.001,e),1);q.position.set(tall?0:-W*.5*1.10+.55+k*q.w/2,.005,(tall?3.7:.9)+(j-(ws.length-1)/2)*k*(tall?1.5:1.45)*1.12+k*.6)})}
   lay(D.wrong,.17,.345,9);lay(D.still,.52,.67,9);lay(D.perf,.875,2,9)}
 
 /* ---------- 4. Come on ---------- */
-function haul(t){const fl=tall?-3.7:-4.5,S=tall?1.0:1.72,L=tall?3.9:5.5,X0=-W/2-1.2;view({el:7,az:lerp(tall?8:7,tall?-6:-5,t),vh:10});ground(fl)
+function haul(t){const fl=tall?-2.6:-4.5,S=tall?1.05:1.72,L=tall?4.1:5.5,X0=-W/2-1.2;view({el:7,az:lerp(tall?8:7,tall?-6:-5,t),vh:10});ground(fl)
   /* sums are done as if it went right; everything is then flipped */
   const gap=(tall?.32:.22)*L,len=S*5.1+carts.reduce((a,c)=>a+c.w*L+gap,0)+gap,go=seg(t,.21,1),ex=X0-S*2.6+go*(W+len+S*2.2+1.2),hook=ex+S*2.78,hy=fl+S*.92
   /* the string: thrown in, lying slack, then not */
@@ -169,32 +169,32 @@ function again(t){const H=D.hits,N=H.length,u=(t-BE[0])/(BE[1]-BE[0])*N,k=Math.f
         m.visible=gone<1&&t<.7;m.scale.setScalar(Sx);m.position.set(hx,hy-gone*8,hz);m.rotation.set(0,0,0);E0.set(118*rad-lift*.42,0,(n?-1:1)*(tall?-.22:-.42),'ZXY');m.quaternion.setFromEuler(E0)})}
   /* then rows and rows of it */
   const rh=cs.vh/nf*1.02,VW=cs.vh*asp;D.flood.forEach((g,i)=>{const o=[2,0,4,1,3,6,5].filter(v=>v<nf).indexOf(i),v=clamp(cnt-o);if(v<=0)return;g.visible=true;const e=back(v*2.5),y=cs.vh*.51-rh*(i+.5);g.position.set(0,y,1.2);g.scale.y=Math.max(.001,e);g.b.scale.set(VW*1.4,rh,1);const c=rh*.80;g.t.scale.setScalar(c);const sl=(t-.64)*(i%2?-1:1)*(tall?9:16);g.t.position.set(sl*(1-zoom*.0)+(i%2?2:-2),-c*.5,0)})
-  if(zoom>0){/* into the white of one letter, until it goes quiet */const m=D.flood[Math.floor(nf/2)],c=m.t.scale.x,ix=(textW('AGA',.05)+.05+wid('I')/2-m.t.w/2+(textW('AGAIN',.05)+.05+.36+.05)*(tall?1:1))*c+m.t.position.x,e=zoom*zoom*(3-2*zoom),z=Math.exp(-zoom*7.2)*1+0;cs.x=lerp(0,ix,out(clamp(zoom*2.2)));cs.y=lerp(0,m.position.y,out(clamp(zoom*2.2)));cs.z=1.2;cs.vh*=Math.max(.004,z)}}
+  if(zoom>0){/* into the white of one letter, until it goes quiet */const m=D.flood[2],c=m.t.scale.x,ix=(textW('AGA',.05)+.05+wid('I')/2-m.t.w/2+(textW('AGAIN',.05)+.05+.36+.05)*(tall?1:1))*c+m.t.position.x,e=zoom*zoom*(3-2*zoom),z=Math.exp(-zoom*7.2)*1+0;cs.x=lerp(0,ix,out(clamp(zoom*2.2)));cs.y=lerp(0,m.position.y,out(clamp(zoom*2.2)));cs.z=1.2;cs.vh*=Math.max(.004,z)}}
 
 /* ---------- 6. It has gone quiet ---------- */
 const WR=[.17,.80]
 function wax(t){const k=seg(t,...WR),S=tall?.62:1.02;view({vh:need(tall?4.6:17.2,10),az:lerp(-5,4,t),el:lerp(2,-1,t),mx:1.2});wall.visible=false;D.wall.visible=true;D.wall.material.u.uK.value=k*1.0001-(k<=0?1:0)
-  skirt.visible=true;skirt.scale.set(60,1.5,.5);skirt.position.set(0,-5.1,.25)
+  skirt.visible=true;skirt.scale.set(60,1.5,.5);skirt.position.set(0,tall?-4.55:-5.1,.25)
   const inn=ease(seg(t,.10,WR[0])),off=seg(t,WR[1]+.015,.93),[x,y,up,an]=penAt(k),pr=k>0&&k<1?1:0;cray.visible=t>.08&&off<1;if(cray.visible){const X=lerp(W*.6,x,inn),Y=lerp(y+2,y,inn),z=(1-inn)*4+up*.7;cray.scale.setScalar(S);cray.position.set(X+off*(tall?.6:2.4),Y+arc(clamp(off*1.2))*.8*(off<.83?1:1)-off*off*15,z+.02+off*2.6);
     P0.set(.50+.07*Math.cos(an)*pr,-.60+.05*Math.sin(an)*pr,.62).normalize();cray.quaternion.setFromUnitVectors(P1.set(0,1,0),P0);Q0.setFromAxisAngle(P1,k*5+.6);cray.quaternion.multiply(Q0);if(off){Q0.setFromAxisAngle(P1.set(0,0,1),-off*2.4);cray.quaternion.premultiply(Q0)}}
-  const m=D.crumb,n=m.count;m.visible=true;for(let i=0;i<n;i++){const ki=(i+.5)/n*.98,a=(k-ki)*(tall?9:9);let sc=0;if(a>0){const q=penAt(ki);const r=(.025+.05*hs(i)**2)*(tall?.6:1.15),fall=a*a*14+a*1.2,x1=q[0]+(hs(i+3)-.5)*D.wr*2.2+a*(hs(i+5)-.5)*1.5*(a<1?1:1/a),y1=q[1]-D.wr*.6-fall;const lie=-4.35+r*.7,stay=i%5==0;P0.set(stay?q[0]+(hs(i+3)-.5)*D.wr*2.6:x1,stay?q[1]-(hs(i)-.5)*D.wr*2.4:Math.max(lie,y1),stay?r*.5:lerp(.1,.12+.3*hs(i+8),clamp(a)));sc=r;Q0.setFromEuler(E0.set(hs(i)*6+Math.min(a,1)*5,hs(i+1)*6,hs(i+2)*6))}m.setMatrixAt(i,M4.compose(P0,Q0,S1.set(sc,sc*(.5+.5*hs(i+6)),sc*.7)))}m.instanceMatrix.needsUpdate=true}
+  const m=D.crumb,n=m.count;m.visible=true;for(let i=0;i<n;i++){const ki=(i+.5)/n*.98,a=(k-ki)*(tall?9:9);let sc=0;if(a>0){const q=penAt(ki);const r=(.025+.05*hs(i)**2)*(tall?.6:1.15),fall=a*a*14+a*1.2,x1=q[0]+(hs(i+3)-.5)*D.wr*2.2+a*(hs(i+5)-.5)*1.5*(a<1?1:1/a),y1=q[1]-D.wr*.6-fall;const lie=(tall?-3.8:-4.35)+r*.7,stay=i%5==0;P0.set(stay?q[0]+(hs(i+3)-.5)*D.wr*2.6:x1,stay?q[1]-(hs(i)-.5)*D.wr*2.4:Math.max(lie,y1),stay?r*.5:lerp(.1,.12+.3*hs(i+8),clamp(a)));sc=r;Q0.setFromEuler(E0.set(hs(i)*6+Math.min(a,1)*5,hs(i+1)*6,hs(i+2)*6))}m.setMatrixAt(i,M4.compose(P0,Q0,S1.set(sc,sc*(.5+.5*hs(i+6)),sc*.7)))}m.instanceMatrix.needsUpdate=true}
 
 /* ---------- 7. Your turn ---------- */
-function yours(t){view({vh:need(tall?4.6:13,10),el:tall?7:7,y:tall?3.05:4.15,az:tall?-7:-9,mx:.35});ground(0)}
+function yours(t){view({vh:need(tall?4.6:13,10),el:tall?7:5,y:tall?3.05:4.15,az:tall?-7:-9,mx:.35});ground(0)}
 
 /* ---------- 8. Nearly ---------- */
 const SHUT=[.50,.58,.66]
 function away(t){const[bw,bh,bd]=BOX(+tall),lt=.4,pt=lerp(0,RL.end,seg(t,.02,.46)),rel=seg(t,.86,.985),pin=ease(seg(t,.68,.76))*(1-ease(seg(t,.80,.87)));ground(0)
-  view({el:lerp(tall?24:21,tall?9:8,ease(seg(t,.48,.68))),az:lerp(-16,tall?-10:-9,seg(t,0,.6))*(1-pin*.75),y:lerp(tall?2.9:3.0,bh/2+(tall?.7:.4),ease(seg(t,.5,.7))),z:0,vh:lerp(need(bw*(tall?1.12:1.6),tall?11:12),D.box.word*D.box.ww*1.10/asp,pin),mx:1-pin*.7})
+  view({el:lerp(tall?24:21,tall?9:8,ease(seg(t,.48,.68))),az:lerp(-16,tall?-10:-9,seg(t,0,.6))*(1-pin*.75),y:lerp(tall?2.9:3.0,bh/2+(tall?.7:.4),ease(seg(t,.5,.7))),z:bd/2*pin,vh:lerp(need(bw*(tall?1.12:1.6),tall?11:12),D.box.word*D.box.ww*1.14/asp,pin),mx:1-pin*.7})
   D.box.visible=true;const thump=t<.06?(1-bounce(seg(t,-.02,.05)))*12:0;D.box.position.y=thump
   /* the lid: down, caught on a corner, up a bit, down properly. Then the crack */
   const open=-1.92,j=tall?.21:.235,k1=seg(t,.46,SHUT[0]),k2=seg(t,SHUT[0],SHUT[1]),k3=seg(t,.60,SHUT[2]);let a=k1<1?lerp(open,-j,k1*k1):k2<1?-j-arc(clamp(k2*1.35))*.34-arc(clamp((k2-.74)/.26))*.08:lerp(-j,0,k3*k3);
   const cr=ease(seg(t,.85,.885))*(1-seg(t,.925,.94)**2);a-=cr*(tall?.17:.13);D.box.lid.rotation.x=a
   const press=(p,r)=>{if(t>.47&&p.y<20)p.y=Math.min(p.y,bh+Math.tan(clamp(-a,0,1.2))*(p.z+bd/2)-r*.95)}
-  const shown=t<.70;if(shown){crowdAt(D.load,RL,pt,press);for(const[o,i]of D.odd){o.visible=RL.at(i,pt,o.position,o.quaternion);press(o.position,o.scale.x)}const[ei,es]=D.eng;eng.visible=RL.at(ei,pt,eng.position,eng.quaternion);eng.scale.setScalar(es);press(eng.position,es*2.4);if(eng.visible)eng.wheels.forEach((q,i)=>q.rotation.z=tm*(i%2?5:-4)*(1-seg(t,.3,.5)))}
+  const shown=t<.70;if(shown){crowdAt(D.load,RL,pt,press);for(const[o,i]of D.odd){o.visible=RL.at(i,pt,o.position,o.quaternion);press(o.position,o.scale.x)}const[ei,es]=D.eng;eng.visible=RL.at(ei,pt,eng.position,eng.quaternion);eng.scale.setScalar(es);press(eng.position,es*3.3);if(eng.visible)eng.wheels.forEach((q,i)=>q.rotation.z=tm*(i%2?5:-4)*(1-seg(t,.3,.5)))}
   const ls=tall?.70:1.15,l=D.last,lk=seg(t,.60,SHUT[2]);if(t>.30&&t<.69){l.visible=true;l.scale.setScalar(ls);const dn=bounce(seg(t,.30,.40));l.position.set(bw*(tall?.22:.27),bh+ls*.36+(1-dn)*9-lk*ls*1.2,bd/2-.05*ls-lk*.55);l.rotation.set(.22,.16,.40+Math.sin(tm*20)*.03*(k2>0&&k2<1?1:0))}
   /* one ball */
-  if(t>.86){const r=tall?.50:.72,x0=tall?.5:1.2,u=rel,hz=bd/2,a1=seg(u,0,.24),a2=seg(u,.24,.46),a3=seg(u,.46,1);let y=bh+r*.2,z=hz-1.2*r,x=x0;if(a1<1&&a2<=0){z=lerp(hz-1.3*r,hz+.75*r,ease(a1));y=bh+r*.62+.14*Math.sin(a1*PI);x=x0}else{const fz=hz+.75*r+(tall?.9:1.6)*ease(clamp(a2*.7+a3*.6));z=fz;const y0=bh+r*.62;y=a2<1?lerp(y0,r,a2*a2):r+(a3<.3?arc(a3/.3)*1.0:a3<.5?arc((a3-.3)/.2)*.4:a3<.62?arc((a3-.5)/.12)*.12:0);x=x0+(tall?.75:3.6)*out(clamp(a3))+a2*.4}
+  if(t>.86){const r=tall?.50:.72,x0=tall?.35:1.2,u=rel,hz=bd/2,a1=seg(u,0,.24),a2=seg(u,.24,.46),a3=seg(u,.46,1);let y=bh+r*.2,z=hz-1.2*r,x=x0;if(a1<1&&a2<=0){z=lerp(hz-1.3*r,hz+.75*r,ease(a1));y=bh+r*.62+.14*Math.sin(a1*PI);x=x0}else{const fz=hz+.75*r+(tall?1.7:1.6)*ease(clamp(a2*.7+a3*.6));z=fz;const y0=bh+r*.62;y=a2<1?lerp(y0,r,a2*a2):r+(a3<.3?arc(a3/.3)*1.0:a3<.5?arc((a3-.3)/.2)*.4:a3<.62?arc((a3-.5)/.12)*.12:0);x=x0+(tall?.42:3.6)*out(clamp(a3))+a2*.4}
     redBall.visible=true;redBall.scale.set(r,r*(a1<1&&a1>0?.94:1),r);redBall.position.set(x,y,z);redBall.rotation.set((z-hz)/r,0,-(x-x0)/r)}}
 
 const SP={},spr=(k,t,K=190,c=11)=>{const o=SP[k]??={x:t,v:0};const n=dt>.02?2:1,d=dt/n;for(let i=0;i<n;i++){o.v+=((t-o.x)*K-o.v*c)*d;o.x+=o.v*d}return o.x}
