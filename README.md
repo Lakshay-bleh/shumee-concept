@@ -11,3 +11,11 @@ Three.js, original geometry, shaders and sounds, no photos. Type: Bagel Fat One 
 - Add `?still` for the plain version shown for reduced motion or no WebGL.
 
 Contact: jlakshay05@gmail.com
+
+## Version 2 (preview)
+
+`v2/` holds a second version, "TIDY.": tidy for four seconds, then the toys are in charge. Its source is in `src-v2/`.
+
+- `npm run dev:v2` serves it, `npm run build:v2` builds it into `v2/`. The first version at the root is not affected.
+- `npm run bake:v2` works out the falling blocks again. It needs `@dimforge/rapier3d-compat` unpacked in `.tmp/rap`.
+- `tools/check-v2.py`, `tools/perf-v2.py` and `tools/sheet-v2.py` play it, time it and photograph it.
