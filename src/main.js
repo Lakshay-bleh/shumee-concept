@@ -243,10 +243,11 @@ const act=(id,f)=>$(id).onclick=()=>{snd.unlock();showSnd();lastIn=performance.n
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||!toy()||e.target.closest?.('a,button'))return;const k=e.key.toLowerCase();if('ktr'.includes(k)&&k.length==1){$({k:'#knock',t:'#fire',r:'#restack'}[k]).click()}})
 
 const warm=[.6,1.3,1.8,2.25,2.6,3.35,4.4,4.9,5.4,5.86,6.5,7.3,8.2,8.9];let wn=0
+let raw=.016
 function frame(now){requestAnimationFrame(frame);if(document.hidden||extra>h*.98||!D.tower){last=now;return}
   const idle=now-lastIn;if(idle>60000&&dirty<=0){last=now;return}
   if(idle>9000&&dirty<=0&&(frame.n=!frame.n))return
-  dt=Math.min(.05,(now-last)/1000||.016);last=now;dirty--;tm+=dt;const pr=s;if(Math.abs(sT-s)>1.3||first)s=sT;else{s+=(sT-s)*(1-Math.exp(-dt*10));if(Math.abs(sT-s)<.0003)s=sT}
+  raw=(now-last)/1000||.016;dt=Math.min(.05,raw);last=now;dirty--;tm+=dt;const pr=s;if(Math.abs(sT-s)>1.3||first)s=sT;else{s+=(sT-s)*(1-Math.exp(-dt*10));if(Math.abs(sT-s)<.0003)s=sT}
   if(Math.abs(s-pr)<1.2){for(const[a,k,n,z]of HITS)if(pr<a&&s>=a||pr>=a&&s<a)kick(k,n,z);const N=D.hits.length,q=v=>Math.floor((v-5-BE[0])/(BE[1]-BE[0])*N),a=q(pr),b=q(s);if(a!=b&&Math.max(a,b)>=0&&Math.min(a,b)<N){const z=D.hits[clamp(b,0,N-1)];kick(.55,'xylo',7-z.i-z.j)}}
   shv+=(-shake*260-shv*15)*dt;shake+=shv*dt;if(fix>0){fix+=dt;if(fix>1.1){fix=0;snd.play('tick')}}
   mouse.sx+=((mouse.on?mouse.x:0)-mouse.sx)*(1-Math.exp(-dt*4));mouse.sy+=((mouse.on?mouse.y:0)-mouse.sy)*(1-Math.exp(-dt*4))
@@ -257,7 +258,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||extra>h*.98
   for(const o of timed){const v=clamp(Math.min((s-o.a)*50,(o.b-s)*50));if(v!=o.o){o.o=v;o.e.style.opacity=v;if(o.e.className.startsWith('cap'))o.e.style.visibility=v>.01?'visible':'hidden';else o.e.classList.toggle('off',v<.5)}}
   gl.setRenderTarget(buf);gl.render(scene,cam);window.__tri=gl.info.render.triangles;gl.setRenderTarget(null);gl.render(cpS,cam);tune();window.__fr=(window.__fr||0)+1}
 /* drop resolution before dropping frames */
-let acc=0,cnt=0,slowN=0;function tune(){if(dt>=.05)return;acc+=dt;if(++cnt<50)return;const ms=acc/cnt*1000;acc=cnt=0;if(ms>20.5&&performance.now()-lastIn<6000){if(++slowN>1&&dpr>.8){dpr=Math.max(.8,dpr*.86);slowN=0;size()}}else slowN=0}
+let acc=0,cnt=0,slowN=0,span=0;function tune(){if(raw>=.4)return;span+=raw;acc+=Math.min(raw,.1);cnt++;if(span<.9)return;const ms=acc/cnt*1000;acc=cnt=span=0;if(ms>20.5&&performance.now()-lastIn<6000){if(++slowN>1&&dpr>.8){dpr=Math.max(.8,dpr*(ms>34?.7:.86));slowN=0;size()}}else slowN=0}
 addEventListener('scroll',read,{passive:true});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,coarse?180:60)})
 size().then(()=>{s=sT;requestAnimationFrame(frame);window.__ready=1})
 }
